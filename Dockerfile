@@ -9,7 +9,8 @@ RUN mvn -o clean package -DskipTests=false 2>/dev/null || mvn -B clean package &
 
 FROM eclipse-temurin:17-jre-alpine AS runtime
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk update && apk upgrade --no-cache && \
+    addgroup -S appgroup && adduser -S appuser -G appgroup
 
 WORKDIR /app
 
