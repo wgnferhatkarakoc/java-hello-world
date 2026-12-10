@@ -53,7 +53,7 @@ pipeline {
                           -Dsonar.sources=src/main \
                           -Dsonar.java.binaries=target/classes \
                           -Dsonar.host.url=${SONAR_HOST_URL} \
-                          -Dsonar.token=\${SONAR_TOKEN}
+                          -Dsonar.login=\${SONAR_TOKEN}
                     """
                 }
             }
