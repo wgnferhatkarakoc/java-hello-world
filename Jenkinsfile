@@ -65,9 +65,9 @@ pipeline {
 
         stage('Docker Build (No Cache)') {
             steps {
-                script {
-                    docker.build(env.FULL_IMAGE, "--no-cache --pull .")
-                }
+                sh """
+                    docker build --no-cache --pull -t "${FULL_IMAGE}" .
+                """
             }
         }
 
@@ -79,17 +79,18 @@ pipeline {
                       aquasec/trivy:latest image \
                       --severity ${TRIVY_SEVERITY} \
                       --exit-code 1 \
-                      ${env.FULL_IMAGE}
+                      ${FULL_IMAGE}
                 """
             }
         }
 
         stage('Push to Nexus') {
             steps {
-                script {
-                    docker.withRegistry("http://${NEXUS_REGISTRY}", NEXUS_CREDS_ID) {
-                        docker.image(env.FULL_IMAGE).push()
-                    }
+                withCredentials([usernamePassword(credentialsId: "${NEXUS_CREDS_ID}", usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+                    sh """
+                        printf "%s" "\$NEXUS_PASS" | docker login "${NEXUS_REGISTRY}" -u "\$NEXUS_USER" --password-stdin
+                        docker push "${FULL_IMAGE}"
+                    """
                 }
             }
         }
