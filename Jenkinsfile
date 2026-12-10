@@ -46,16 +46,7 @@ pipeline {
                     sh """
                         pwd
                         ls -la
-                        if [ -d "src/main/java/com/example/demo" ]; then
-                            SOURCES_PATH="src/main/java/com/example/demo"
-                        elif [ -d "src/main/java" ]; then
-                            SOURCES_PATH="src/main/java"
-                        elif [ -d "src" ]; then
-                            SOURCES_PATH="src"
-                        else
-                            SOURCES_PATH="."
-                        fi
-
+                        SOURCES_PATH="."
                         echo "Kullanilan sonar.sources: \${SOURCES_PATH}"
 
                         docker run --rm \
