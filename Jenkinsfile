@@ -50,8 +50,8 @@ pipeline {
                           sonarsource/sonar-scanner-cli \
                           -Dsonar.projectKey=${SONAR_PROJECT} \
                           -Dsonar.projectName=${SONAR_PROJECT} \
-                          -Dsonar.sources=src/main \
-                          -Dsonar.java.binaries=target/classes \
+                          -Dsonar.sources=src/main/java \
+                          -Dsonar.tests=src/test/java \
                           -Dsonar.host.url=${SONAR_HOST_URL} \
                           -Dsonar.login=\${SONAR_TOKEN}
                     """
