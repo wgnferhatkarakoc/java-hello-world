@@ -7,6 +7,8 @@ pipeline {
         NEXUS_REGISTRY = "192.168.76.128:8082"
         IMAGE_NAME     = "java-hello-world"
         NEXUS_CREDS_ID = "nexus-creds"
+        SONAR_HOST_URL = "http://192.168.76.128:9000"
+        SONAR_TOKEN_ID = "sonar-token"
         SONAR_PROJECT  = "java-hello-world"
         TRIVY_SEVERITY = "HIGH,CRITICAL"
     }
@@ -40,10 +42,9 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('sonarqube') {
+                withCredentials([string(credentialsId: "${SONAR_TOKEN_ID}", variable: 'SONAR_TOKEN')]) {
                     sh """
                         docker run --rm \
-                          --network cicd-net \
                           -v "${WORKSPACE}:/usr/src" \
                           -w /usr/src \
                           sonarsource/sonar-scanner-cli \
@@ -51,7 +52,7 @@ pipeline {
                           -Dsonar.projectName=${SONAR_PROJECT} \
                           -Dsonar.sources=src/main \
                           -Dsonar.java.binaries=target/classes \
-                          -Dsonar.host.url=http://sonarqube:9000 \
+                          -Dsonar.host.url=${SONAR_HOST_URL} \
                           -Dsonar.token=\${SONAR_TOKEN}
                     """
                 }
@@ -70,7 +71,6 @@ pipeline {
             steps {
                 sh """
                     docker run --rm \
-                      --network cicd-net \
                       -v /var/run/docker.sock:/var/run/docker.sock \
                       aquasec/trivy:latest image \
                       --severity ${TRIVY_SEVERITY} \
