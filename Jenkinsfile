@@ -44,13 +44,27 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: "${SONAR_TOKEN_ID}", variable: 'SONAR_TOKEN')]) {
                     sh """
+                        pwd
+                        ls -la
+                        if [ -d "src/main/java/com/example/demo" ]; then
+                            SOURCES_PATH="src/main/java/com/example/demo"
+                        elif [ -d "src/main/java" ]; then
+                            SOURCES_PATH="src/main/java"
+                        elif [ -d "src" ]; then
+                            SOURCES_PATH="src"
+                        else
+                            SOURCES_PATH="."
+                        fi
+
+                        echo "Kullanilan sonar.sources: \${SOURCES_PATH}"
+
                         docker run --rm \
                           -v "${WORKSPACE}:/usr/src" \
                           -w /usr/src \
                           sonarsource/sonar-scanner-cli \
                           -Dsonar.projectKey=${SONAR_PROJECT} \
                           -Dsonar.projectName=${SONAR_PROJECT} \
-                          -Dsonar.sources=src/main/java/com/example/demo \
+                          -Dsonar.sources=\${SOURCES_PATH} \
                           -Dsonar.host.url=${SONAR_HOST_URL} \
                           -Dsonar.login=\${SONAR_TOKEN}
                     """
