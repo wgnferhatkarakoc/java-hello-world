@@ -1,10 +1,3 @@
-import java.security.MessageDigest
-
-def shortHash(String input) {
-    def digest = MessageDigest.getInstance("SHA-256").digest(input.getBytes("UTF-8"))
-    return digest.encodeHex().toString().take(8)
-}
-
 pipeline {
     agent any
 
@@ -28,9 +21,16 @@ pipeline {
         stage('Generate Short Image Tag') {
             steps {
                 script {
-                    def commitPart = env.GIT_COMMIT ? env.GIT_COMMIT.take(6) : "nogit"
-                    def seed = "${env.JOB_NAME}-${env.BUILD_NUMBER}-${commitPart}-${System.currentTimeMillis()}"
-                    env.IMAGE_TAG = shortHash(seed)
+                    def shortHash = sh(
+                        script: """
+                            COMMIT_SHORT=\$(git rev-parse --short=6 HEAD 2>/dev/null || echo "nogit")
+                            SEED="${JOB_NAME}-${BUILD_NUMBER}-\${COMMIT_SHORT}-\$(date +%s%N)"
+                            printf "%s" "\$SEED" | sha256sum | cut -c1-8
+                        """,
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG = shortHash
                     env.FULL_IMAGE = "${NEXUS_REGISTRY}/${IMAGE_NAME}:${env.IMAGE_TAG}"
                     echo "Kisa imaj tag'i: ${env.IMAGE_TAG}"
                     echo "Push edilecek imaj: ${env.FULL_IMAGE}"
@@ -93,7 +93,11 @@ pipeline {
 
     post {
         always {
-            sh "docker rmi ${env.FULL_IMAGE} || true"
+            sh """
+                if [ -n "${FULL_IMAGE}" ]; then
+                    docker rmi "${FULL_IMAGE}" || true
+                fi
+            """
         }
     }
 }
