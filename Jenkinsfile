@@ -53,11 +53,11 @@ pipeline {
                           -v "${HOST_M2_DIR}:/root/.m2" \
                           -w /usr/src \
                           ${MAVEN_IMAGE} \
-                          mvn clean verify sonar:sonar \
+                          mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                             -Dsonar.projectKey=${SONAR_PROJECT} \
                             -Dsonar.projectName=${SONAR_PROJECT} \
                             -Dsonar.host.url=${SONAR_HOST_URL} \
-                            -Dsonar.login=\${SONAR_TOKEN}
+                            -Dsonar.token=\${SONAR_TOKEN}
                     """
                 }
             }
