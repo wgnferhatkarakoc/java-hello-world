@@ -4,12 +4,13 @@ WORKDIR /build
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn -o clean package -DskipTests=false 2>/dev/null || mvn -B clean package && \
+RUN mvn -B clean package -DskipTests=false && \
     rm -rf /root/.m2/repository/*
 
 FROM eclipse-temurin:17-jre-alpine AS runtime
 
-RUN apk update && apk upgrade --no-cache && \
+RUN echo "nameserver 8.8.8.8" > /etc/resolv.conf && \
+    apk update && apk upgrade --no-cache && \
     addgroup -S appgroup && adduser -S appuser -G appgroup
 
 WORKDIR /app
