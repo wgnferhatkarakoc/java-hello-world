@@ -66,7 +66,7 @@ pipeline {
         stage('Docker Build (No Cache)') {
             steps {
                 sh """
-                    docker build --no-cache --pull -t "${FULL_IMAGE}" .
+                    docker build --no-cache --network=host -t "${FULL_IMAGE}" .
                 """
             }
         }
