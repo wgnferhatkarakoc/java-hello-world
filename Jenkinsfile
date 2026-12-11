@@ -11,7 +11,6 @@ pipeline {
         SONAR_TOKEN_ID = "sonar-token"
         SONAR_PROJECT  = "java-hello-world"
         TRIVY_SEVERITY = "HIGH,CRITICAL"
-        MAVEN_IMAGE    = "maven:3.9-eclipse-temurin-17"
     }
 
     stages {
@@ -45,18 +44,11 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: "${SONAR_TOKEN_ID}", variable: 'SONAR_TOKEN')]) {
                     sh """
-                        pwd
-                        ls -la
-                        docker run --rm \
-                          -v "${WORKSPACE}:/usr/src" \
-                          -v "\$HOME/.m2:/root/.m2" \
-                          -w /usr/src \
-                          ${MAVEN_IMAGE} \
-                          mvn clean verify sonar:sonar \
-                            -Dsonar.projectKey=${SONAR_PROJECT} \
-                            -Dsonar.projectName=${SONAR_PROJECT} \
-                            -Dsonar.host.url=${SONAR_HOST_URL} \
-                            -Dsonar.login=\${SONAR_TOKEN}
+                        mvn clean verify sonar:sonar \
+                          -Dsonar.projectKey=${SONAR_PROJECT} \
+                          -Dsonar.projectName=${SONAR_PROJECT} \
+                          -Dsonar.host.url=${SONAR_HOST_URL} \
+                          -Dsonar.login=\${SONAR_TOKEN}
                     """
                 }
             }
