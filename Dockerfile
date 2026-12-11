@@ -9,8 +9,7 @@ RUN mvn -B clean package -DskipTests=false && \
 
 FROM eclipse-temurin:17-jre-alpine AS runtime
 
-RUN echo "nameserver 8.8.8.8" > /etc/resolv.conf && \
-    apk update && apk upgrade --no-cache && \
+RUN apk update && apk upgrade --no-cache && \
     addgroup -S appgroup && adduser -S appuser -G appgroup
 
 WORKDIR /app
