@@ -11,6 +11,7 @@ pipeline {
         SONAR_TOKEN_ID = "sonar-token"
         SONAR_PROJECT  = "java-hello-world"
         TRIVY_SEVERITY = "HIGH,CRITICAL"
+        MAVEN_IMAGE    = "maven:3.9-eclipse-temurin-17"
     }
 
     stages {
@@ -46,18 +47,16 @@ pipeline {
                     sh """
                         pwd
                         ls -la
-                        SOURCES_PATH="."
-                        echo "Kullanilan sonar.sources: \${SOURCES_PATH}"
-
                         docker run --rm \
                           -v "${WORKSPACE}:/usr/src" \
+                          -v "\$HOME/.m2:/root/.m2" \
                           -w /usr/src \
-                          sonarsource/sonar-scanner-cli \
-                          -Dsonar.projectKey=${SONAR_PROJECT} \
-                          -Dsonar.projectName=${SONAR_PROJECT} \
-                          -Dsonar.sources=\${SOURCES_PATH} \
-                          -Dsonar.host.url=${SONAR_HOST_URL} \
-                          -Dsonar.login=\${SONAR_TOKEN}
+                          ${MAVEN_IMAGE} \
+                          mvn clean verify sonar:sonar \
+                            -Dsonar.projectKey=${SONAR_PROJECT} \
+                            -Dsonar.projectName=${SONAR_PROJECT} \
+                            -Dsonar.host.url=${SONAR_HOST_URL} \
+                            -Dsonar.login=\${SONAR_TOKEN}
                     """
                 }
             }
