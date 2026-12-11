@@ -14,6 +14,7 @@ pipeline {
         MAVEN_IMAGE    = "maven:3.9-eclipse-temurin-17"
         HOST_WS_DIR    = "/var/lib/docker/volumes/ci-cd_jenkins_home/_data/workspace/ferhat-deneme"
         HOST_M2_DIR    = "/var/lib/docker/volumes/ci-cd_jenkins_home/_data/.m2"
+        HOST_TRIVY_DIR = "/var/lib/docker/volumes/ci-cd_jenkins_home/_data/.trivy-cache"
     }
 
     stages {
@@ -74,9 +75,12 @@ pipeline {
         stage('Trivy Security Scan') {
             steps {
                 sh """
+                    mkdir -p "${HOST_TRIVY_DIR}"
                     docker run --rm \
                       -v /var/run/docker.sock:/var/run/docker.sock \
+                      -v "${HOST_TRIVY_DIR}:/root/.cache" \
                       aquasec/trivy:latest image \
+                      --timeout 15m \
                       --severity ${TRIVY_SEVERITY} \
                       --exit-code 1 \
                       ${FULL_IMAGE}
