@@ -4,7 +4,7 @@ WORKDIR /build
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn -B clean package -DskipTests=false && \
+RUN mvn -o clean package -DskipTests=false 2>/dev/null || mvn -B clean package && \
     rm -rf /root/.m2/repository/*
 
 FROM eclipse-temurin:17-jre-alpine AS runtime
