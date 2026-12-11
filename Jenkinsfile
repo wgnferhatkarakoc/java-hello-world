@@ -11,6 +11,9 @@ pipeline {
         SONAR_TOKEN_ID = "sonar-token"
         SONAR_PROJECT  = "java-hello-world"
         TRIVY_SEVERITY = "HIGH,CRITICAL"
+        MAVEN_IMAGE    = "maven:3.9-eclipse-temurin-17"
+        HOST_WS_DIR    = "/var/lib/docker/volumes/ci-cd_jenkins_home/_data/workspace/ferhat-deneme"
+        HOST_M2_DIR    = "/var/lib/docker/volumes/ci-cd_jenkins_home/_data/.m2"
     }
 
     stages {
@@ -44,20 +47,17 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: "${SONAR_TOKEN_ID}", variable: 'SONAR_TOKEN')]) {
                     sh """
-                        pwd
-                        ls -la
-                        SOURCES_PATH="."
-                        echo "Kullanilan sonar.sources: \${SOURCES_PATH}"
-
+                        mkdir -p "${HOST_M2_DIR}"
                         docker run --rm \
-                          -v "${WORKSPACE}:/usr/src" \
+                          -v "${HOST_WS_DIR}:/usr/src" \
+                          -v "${HOST_M2_DIR}:/root/.m2" \
                           -w /usr/src \
-                          sonarsource/sonar-scanner-cli \
-                          -Dsonar.projectKey=${SONAR_PROJECT} \
-                          -Dsonar.projectName=${SONAR_PROJECT} \
-                          -Dsonar.sources=\${SOURCES_PATH} \
-                          -Dsonar.host.url=${SONAR_HOST_URL} \
-                          -Dsonar.login=\${SONAR_TOKEN}
+                          ${MAVEN_IMAGE} \
+                          mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                            -Dsonar.projectKey=${SONAR_PROJECT} \
+                            -Dsonar.projectName=${SONAR_PROJECT} \
+                            -Dsonar.host.url=${SONAR_HOST_URL} \
+                            -Dsonar.login=\${SONAR_TOKEN}
                     """
                 }
             }
@@ -66,7 +66,7 @@ pipeline {
         stage('Docker Build (No Cache)') {
             steps {
                 sh """
-                    docker build --no-cache --pull -t "${FULL_IMAGE}" .
+                    docker build --no-cache -t "${FULL_IMAGE}" .
                 """
             }
         }
