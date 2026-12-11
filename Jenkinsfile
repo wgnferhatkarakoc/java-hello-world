@@ -57,7 +57,7 @@ pipeline {
                             -Dsonar.projectKey=${SONAR_PROJECT} \
                             -Dsonar.projectName=${SONAR_PROJECT} \
                             -Dsonar.host.url=${SONAR_HOST_URL} \
-                            -Dsonar.token=\${SONAR_TOKEN}
+                            -Dsonar.login=\${SONAR_TOKEN}
                     """
                 }
             }
