@@ -44,18 +44,17 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withCredentials([string(credentialsId: "${SONAR_TOKEN_ID}", variable: 'SONAR_TOKEN')]) {
-                    sh """
-                        docker run --rm \
-                          -v "\$(pwd):/usr/src" \
-                          -v "\$HOME/.m2:/root/.m2" \
-                          -w /usr/src \
-                          ${MAVEN_IMAGE} \
-                          mvn clean verify sonar:sonar \
-                            -Dsonar.projectKey=${SONAR_PROJECT} \
-                            -Dsonar.projectName=${SONAR_PROJECT} \
-                            -Dsonar.host.url=${SONAR_HOST_URL} \
-                            -Dsonar.login=\${SONAR_TOKEN}
-                    """
+                    script {
+                        docker.image("${MAVEN_IMAGE}").inside("-v \$HOME/.m2:/root/.m2") {
+                            sh """
+                                mvn clean verify sonar:sonar \
+                                  -Dsonar.projectKey=${SONAR_PROJECT} \
+                                  -Dsonar.projectName=${SONAR_PROJECT} \
+                                  -Dsonar.host.url=${SONAR_HOST_URL} \
+                                  -Dsonar.login=\${SONAR_TOKEN}
+                            """
+                        }
+                    }
                 }
             }
         }
